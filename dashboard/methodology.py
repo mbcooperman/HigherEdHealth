@@ -61,6 +61,18 @@ st.markdown("All figures come from [IPEDS](https://nces.ed.gov/ipeds/), the U.S.
 st.info(f"**FY{c.PROVISIONAL_YEAR} finance data is a provisional release.** It may still be revised, so "
         f"FY{c.PROVISIONAL_YEAR} scores could change.", icon=":material/info:")
 
+st.subheader("Back-test against closed colleges")
+st.write("To test the scores, we looked at private colleges that closed and scored each one on its latest fiscal year "
+         "that ended at least a year before it closed.")
+st.markdown("""
+- **33 of 51 closed colleges (65%) were rated Below average or At risk,** compared with 20% of colleges that stayed open, scored in the same years.
+- **It missed some.** The other 18 closed colleges were rated Adequate or Strong.
+- **Most low-rated colleges stayed open.** Of 308 rated Below average or At risk in FY2022, 21 (7%) had closed by the FY2024 file, compared with 1% of those rated higher.
+""")
+st.write("The sample is small, 23 of the 51 scores are partial, and seven of the closed colleges had the same owner. Without "
+         "those seven, the figure is 26 of 44 (59%).")
+st.markdown("[Full results and limitations](https://github.com/mbcooperman/HigherEdHealth/blob/main/BACKTEST.md)")
+
 st.subheader("Known limitations")
 st.markdown("""
 - **Scores jump at each threshold.** Two nearly identical schools can land on either side of a cutoff and get different points. Smoother scoring is on the roadmap.
@@ -68,5 +80,5 @@ st.markdown("""
 - **Short enrollment trends can hide long declines.** When 4 years of data aren't available, a 3-year or 2-year change is scored on the same scale.
 - **FY2020 and FY2021 don't compare cleanly with later years,** because those scores have no enrollment trend.
 - **Comparing a partial score with a full score can show a false change.** A score can move because a metric dropped out, not because the school changed. Baldwin Wallace University falls from 65 in FY2022 to 43 in FY2024, but its FY2024 score is missing two metrics. On the four metrics both years share, it falls only from 46 to 43. Comparing score changes only on the same set of metrics is on the roadmap.
-- **The figures are self-reported.** Some apparent reporting errors are adjusted and flagged, but others may remain. Scores are not audited and don't predict whether a school will close.
+- **The figures are self-reported.** Some apparent reporting errors are adjusted and flagged, but others may remain. Scores are not audited and can't tell you whether a particular school will close.
 """)

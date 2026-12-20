@@ -96,6 +96,7 @@ The tests check every formula against three schools whose results were verified 
 - [SPEC.md](SPEC.md): every formula, threshold and weight, with a change log
 - [SCHEMA.md](SCHEMA.md): every database table, column and flag
 - [QUESTIONS.md](QUESTIONS.md): questions tested through Claude, with the SQL and answers
+- [BACKTEST.md](BACKTEST.md): how colleges that closed had scored a year or more earlier. Rerun it with `python backtest.py`, which needs the full database
 - [VERIFICATION.md](VERIFICATION.md): how the data and formulas were checked, with results and known problems
 
 All thresholds and weights are in `scoring_config.py`.

@@ -170,6 +170,8 @@ Rules for Claude Code: write tests for each formula using the worked examples in
 
 ## Back-test against closed colleges (optional)
 
+**Done 2026-12-20.** 33 of 51 private colleges that closed (65%) were rated Below average or At risk a year or more earlier, versus 20% of schools that stayed open. Full results are in BACKTEST.md.
+
 The back-test asks whether HedIntel would have flagged private colleges before they closed or merged. Build it only after the dashboard works.
 
 1. Find in-scope schools that closed or merged during the years on hand, using ACT (D = out of business, M = closed in the current year, C = combined with another institution) and CLOSEDAT in the HD file.
@@ -209,6 +211,7 @@ Every change to a formula, threshold or weight is logged here before the code ch
 
 | Date | Item | Change and reason |
 | --- | --- | --- |
+| 2026-12-20 | Back-test | No scores change. Run as described, with these details added: the fiscal year end comes from the IPEDS flags file, open schools are weighted to the same mix of fiscal years, and July 1 of the first file coded C stands in for a missing merger date |
 | 2026-12-20 | Known limitation: partial scores | No scores change. Documented that comparing a partial score with a full score can show a false change, and added same-metric comparisons to the roadmap |
 | 2026-12-20 | Build step 6 | No scores change. Claude reads dashboard.db through mcp-sqlite, opened read-only. Three questions were tested and matched the dashboard (QUESTIONS.md). The School page now shows the context metrics, which this spec lists as shown but not scored |
 | 2026-12-20 | Dashboard display | No scores change. Rankings show schools with 500 or more FTE by default, order composite ties by the unrounded weighted average, and order each metric by its score, then its value. Primary reserve and viability ratios above 10 are shown as “10+”, because tiny denominators produce extreme values |
