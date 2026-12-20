@@ -1,6 +1,6 @@
 # HigherEd Health
 
-HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. It includes the data pipeline, the scoring and a Streamlit dashboard that runs on your own computer.
+HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. It includes the data pipeline, the scoring and a Streamlit dashboard that runs on your own computer, and a read-only connection that lets Claude answer questions from the database.
 
 ## How the score works
 
@@ -67,19 +67,29 @@ python -m venv .venv
 
 Then open http://localhost:8501. On Mac or Linux, use `.venv/bin/python` instead.
 
+## Ask Claude questions about the data
+
+`.mcp.json` connects Claude Code to `dashboard.db` through [mcp-sqlite](https://github.com/panasenco/mcp-sqlite), an open-source Python server that opens the database read-only. Install the requirements above first. Then open this folder in Claude Code, approve the `highered-health` server when asked, and ask a question in plain English. On Mac or Linux, change the command in `.mcp.json` to `.venv/bin/python`.
+
+Queries can't change `dashboard.db`. The server doesn't block two SQLite commands, `VACUUM INTO` and `ATTACH`, that can create a new file elsewhere, so refuse any query that uses them.
+
+`SCHEMA.md` describes every table, column and flag. Claude gets the same descriptions through `mcp_metadata.json`, so rebuild that after editing the guide: `python build_mcp_metadata.py`.
+
 ## Run the tests
 
 ```
 .venv\Scripts\python -m unittest
 ```
 
-Plain `python -m unittest` also works, but skips the dashboard page tests if Streamlit isn't installed.
+Plain `python -m unittest` also works, but skips the dashboard page and Claude connection tests if their packages aren't installed.
 
 The tests check every formula against three schools whose results were verified separately: Kenyon College, Capital University and Wittenberg University. If the database has been built, they also check it against the source files and the verified results. Those database checks expect the same IPEDS releases used here, so newer revisions may cause differences.
 
 ## More detail
 
 - [SPEC.md](SPEC.md): every formula, threshold and weight, with a change log
+- [SCHEMA.md](SCHEMA.md): every database table, column and flag
+- [QUESTIONS.md](QUESTIONS.md): questions tested through Claude, with the SQL and answers
 - [VERIFICATION.md](VERIFICATION.md): how the data and formulas were checked, with results and known problems
 
 All thresholds and weights are in `scoring_config.py`.

@@ -150,6 +150,12 @@ def metrics_table(row):
         "Score": st.column_config.ProgressColumn("Score (0–100)", min_value=0, max_value=100, format="%d", width=135)})
 
 
+def context_metrics(row):
+    st.markdown("**For context, not scored**")
+    for column, m in zip(st.columns(len(c.CONTEXT_METRICS)), c.CONTEXT_METRICS):
+        column.metric(m["label"], c.show(row[m["value"]], m["kind"]), help=m["explain"])
+
+
 def flag_list(row):
     found = c.school_flags(row.unitid, row.fiscal_year)
     noted = found.flag.isin(c.STATUS_FLAGS).any()
@@ -198,7 +204,7 @@ def trends(history):
         table = {"Composite score": [("–" if c.missing(s) else f"{s:.0f}{' (partial)' if p else ''}")
                                      for s, p in zip(history.composite_score, history.is_partial)],
                  "Band": ["–" if c.missing(b) else b for b in history.band]}
-        for m in c.METRICS:
+        for m in c.METRICS + c.CONTEXT_METRICS:
             table[m["label"]] = [c.plain(c.show(v, m["kind"])) if ok else "–"
                                  for v, ok in zip(history[m["value"]], scored)]
         st.table(pd.DataFrame(table, index=[f"FY{y}" for y in history.fiscal_year]).T)
@@ -211,6 +217,7 @@ if c.missing(row.composite_score):
     st.warning(c.unscored_reason(row), icon=":material/info:")
     if row.has_finance_data and row.score_status != "SYSTEM_REPORTING":
         metrics_table(row)
+        context_metrics(row)
 else:
     card, rest = st.columns([1, 2], vertical_alignment="center", gap="large")
     with card:
@@ -220,6 +227,7 @@ else:
     if row.is_partial:
         st.info(c.partial_reason(row), icon=":material/info:")
     metrics_table(row)
+    context_metrics(row)
 flag_list(row)
 if history.composite_score.notna().any():
     trends(history)

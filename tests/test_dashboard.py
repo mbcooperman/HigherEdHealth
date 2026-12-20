@@ -57,6 +57,10 @@ class Pages(unittest.TestCase):
         self.assertIn("provisional", text)
         self.assertNotIn("**Partial score.**", text)
 
+    def test_context_metrics_are_shown(self):
+        shown = {m.label: m.value for m in self.open(WITTENBERG, 2024).metric}
+        self.assertEqual(shown["Tuition discount rate"], "69.5%")
+
     def test_partial_year_is_marked_with_its_reason(self):
         text = self.text(self.open(WITTENBERG, 2021))
         self.assertIn("dashed", text)

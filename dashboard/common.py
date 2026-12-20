@@ -61,6 +61,16 @@ METRICS = [
 for _m in METRICS:
     _m["weight"] = cfg.WEIGHTS[_m["id"]]
 METRICS.sort(key=lambda m: -m["weight"])
+
+# Shown beside the scored metrics, but not part of any score.
+CONTEXT_METRICS = [
+    dict(label="Tuition discount rate", value="met_09_tuition_discount_rate", kind="percent",
+         explain="The share of listed tuition given back to students as discounts and aid."),
+    dict(label="Endowment growth", value="met_03_endowment_growth", kind="percent",
+         explain="The change in the endowment over the year."),
+    dict(label="All-in operating margin", value="all_in_operating_margin", kind="percent",
+         explain="The operating margin with investment gains and losses included."),
+]
 METRIC_LABELS = {m["value"]: m["label"] for m in METRICS}
 
 
@@ -94,7 +104,7 @@ def school_list():
 
 
 def school_history(unitid):
-    values = ", ".join(f"m.{m['value']}" for m in METRICS)
+    values = ", ".join(f"m.{m['value']}" for m in METRICS + CONTEXT_METRICS)
     points = ", ".join(f"s.{m['score']}" for m in METRICS)
     return query(f"""SELECT i.unitid, i.fiscal_year, i.institution_name, i.city, i.state, i.closed_date,
                             i.has_finance_data, i.has_endowment, i.plant_related_debt,

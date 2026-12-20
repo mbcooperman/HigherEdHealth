@@ -184,7 +184,7 @@ The proof of concept is done when a viewer can look up any in-scope school, see 
 - [ ] VERIFICATION.md complete, with V1–V4 passing and V5 spot-checks reviewed by Matthew
 - [ ] Every formula has a passing test based on this spec’s worked examples
 - [ ] Dashboard deployed at a public link, with school lookup and the sortable list
-- [ ] Claude answers at least three planned questions correctly from the database
+- [x] Claude answers at least three planned questions correctly from the database
 - [ ] Demo video recorded, 3 minutes or less
 
 **Demo video outline (about 3 minutes)**
@@ -207,6 +207,7 @@ Every change to a formula, threshold or weight is logged here before the code ch
 
 | Date | Item | Change and reason |
 | --- | --- | --- |
+| 2026-12-20 | Build step 6 | No scores change. Claude reads dashboard.db through mcp-sqlite, opened read-only. Three questions were tested and matched the dashboard (QUESTIONS.md). The School page now shows the context metrics, which this spec lists as shown but not scored |
 | 2026-12-20 | Dashboard display | No scores change. Rankings show schools with 500 or more FTE by default, order composite ties by the unrounded weighted average, and order each metric by its score, then its value. Primary reserve and viability ratios above 10 are shown as “10+”, because tiny denominators produce extreme values |
 | 2026-12-18 | PRE-03: endowment draw cap | The draw used in core revenues is capped at 20% of the start-of-year endowment (F2H01), flagged DRAW\_CAPPED. Some schools report draws too large to be normal spending, which inflated their core margin |
 | 2026-12-18 | Scores: partial years | FY2020 and FY2021 composite scores are marked partial in the scores table, because they have no enrollment trend |
