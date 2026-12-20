@@ -81,20 +81,50 @@ class Pages(unittest.TestCase):
 
     def test_rankings(self):
         app = self.open(page="rankings")
-        expected = rows("SELECT COUNT(*) FROM scores WHERE fiscal_year = 2024 AND composite_score IS NOT NULL")[0][0]
-        shown = app.dataframe[0].value
-        self.assertEqual(len(shown), expected)
-        self.assertTrue(shown.Score.is_monotonic_decreasing)
+        scored = rows("""SELECT i.institution_name, s.weighted_average, m.fte_enrollment
+                         FROM scores s JOIN metrics m USING (unitid, fiscal_year)
+                         JOIN institution_year i USING (unitid, fiscal_year)
+                         WHERE fiscal_year = 2024 AND s.composite_score IS NOT NULL
+                         ORDER BY s.weighted_average DESC, i.institution_name""")
+        large = [name for name, _, fte in scored if fte is not None and fte >= 500]
+        self.assertTrue(app.toggle[0].value)
+        self.assertEqual(app.dataframe[0].value.School.tolist(), large)
+
+        app.toggle[0].set_value(False).run()
+        self.assertEqual(app.dataframe[0].value.School.tolist(), [name for name, _, _ in scored])
 
         app.multiselect[0].set_value(["OH"])
         app.multiselect[1].set_value(["At risk"])
         app.selectbox[1].set_value("Tuition dependence")
-        app.selectbox[2].set_value("Lowest first").run()
+        app.selectbox[2].set_value("Best first").run()
         self.assertEqual([e.value for e in app.exception], [])
         shown = app.dataframe[0].value
         self.assertEqual(set(shown.State), {"OH"})
         self.assertEqual(set(shown.Band), {"At risk"})
         self.assertTrue(shown["Tuition dependence"].dropna().is_monotonic_increasing)
+
+    def test_metrics_sort_by_score_then_value(self):
+        app = self.open(page="rankings")
+        app.toggle[0].set_value(False).run()
+        for metric in common.METRICS:
+            for order in ("Best first", "Worst first"):
+                with self.subTest(metric["label"], order=order):
+                    app.selectbox[1].set_value(metric["label"])
+                    app.selectbox[2].set_value(order).run()
+                    worst, value = order == "Worst first", f"m.{metric['value']}"
+                    value_up = worst != (metric["better"] == "Lower")
+                    expected = rows(f"""SELECT i.institution_name FROM scores s JOIN metrics m USING (unitid, fiscal_year)
+                        JOIN institution_year i USING (unitid, fiscal_year)
+                        WHERE fiscal_year = 2024 AND s.composite_score IS NOT NULL
+                        ORDER BY s.{metric['score']} {'ASC' if worst else 'DESC'} NULLS LAST,
+                                 {value} {'ASC' if value_up else 'DESC'} NULLS LAST, i.institution_name""")
+                    self.assertEqual(app.dataframe[0].value.School.tolist(), [name for name, in expected])
+
+    def test_extreme_ratios_are_shown_as_ten_plus(self):
+        self.assertEqual(common.show(119_767.02, "ratio"), "10+")
+        self.assertEqual(common.show(10.0, "ratio"), "10.00")
+        self.assertEqual(common.show(-91.0861, "ratio"), "−91.09")
+        self.assertEqual(common.show(12.5, "percent"), "1,250.0%")
 
     def test_rankings_for_a_partial_year(self):
         app = self.open(page="rankings")

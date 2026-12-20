@@ -52,8 +52,10 @@ def metric_chart(history, metric):
     values = history[metric["value"]].astype(float).where(history.score_status != "SYSTEM_REPORTING")
     if values.notna().sum() == 0:
         return None
-    data = pd.DataFrame({"Year": "FY" + history.fiscal_year.astype(str), "Value": values,
-                         "Shown": [c.show(v, metric["kind"]) for v in values]})
+    shown = [c.show(v, metric["kind"]) for v in values]
+    if metric["kind"] == "ratio":
+        values = values.clip(upper=c.RATIO_DISPLAY_CAP)
+    data = pd.DataFrame({"Year": "FY" + history.fiscal_year.astype(str), "Value": values, "Shown": shown})
     axis_format = {"percent": ".0%" if values.max() - values.min() > 0.04 else ".1%",
                    "dollars": "$.2~s", "ratio": ",.2~f"}[metric["kind"]]
     # Always include zero, with headroom for the label but no empty space past zero.
@@ -187,6 +189,10 @@ def trends(history):
              if not c.missing(n)]
     if spans:
         st.caption(f"Enrollment trend: {c.join_words(spans)}.")
+    ratios = history[[m["value"] for m in c.METRICS if m["kind"] == "ratio"]].astype(float)
+    if (ratios > c.RATIO_DISPLAY_CAP).any().any():
+        st.caption(f"Ratios above {c.RATIO_DISPLAY_CAP} are shown as {c.RATIO_DISPLAY_CAP}+ and drawn at "
+                   f"{c.RATIO_DISPLAY_CAP}.")
     with st.expander("Show these numbers as a table"):
         scored = history.score_status != "SYSTEM_REPORTING"
         table = {"Composite score": [("–" if c.missing(s) else f"{s:.0f}{' (partial)' if p else ''}")

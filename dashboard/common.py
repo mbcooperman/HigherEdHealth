@@ -11,6 +11,10 @@ import scoring_config as cfg
 DB = Path(__file__).resolve().parent.parent / "dashboard.db"
 PROVISIONAL_YEAR = 2024
 
+# Display choices only; they don't affect any score.
+RATIO_DISPLAY_CAP = 10           # ratios above this are shown as "10+"
+DEFAULT_MIN_FTE = 500            # the Rankings size filter, on by default
+
 # One color per band, used on every page. Checked for separation under three
 # kinds of color blindness, and always shown with the band's name.
 BAND_COLORS = {
@@ -57,6 +61,7 @@ METRICS = [
 for _m in METRICS:
     _m["weight"] = cfg.WEIGHTS[_m["id"]]
 METRICS.sort(key=lambda m: -m["weight"])
+METRIC_LABELS = {m["value"]: m["label"] for m in METRICS}
 
 
 # --- Data -------------------------------------------------------------------
@@ -121,8 +126,10 @@ def show(value, kind):
     """A raw value as text."""
     if missing(value):
         return "Not available"
+    if kind == "ratio" and value > RATIO_DISPLAY_CAP:
+        return f"{RATIO_DISPLAY_CAP}+"
     size = abs(value)
-    text = {"percent": f"{size:.1%}", "dollars": f"${size:,.0f}",
+    text = {"percent": f"{size:,.1%}", "dollars": f"${size:,.0f}",
             "count": f"{size:,.0f}", "ratio": f"{size:,.2f}"}[kind]
     # No minus sign on a value that rounds to zero.
     return f"−{text}" if value < 0 and any(d in text for d in "123456789") else text

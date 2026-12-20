@@ -207,6 +207,7 @@ Every change to a formula, threshold or weight is logged here before the code ch
 
 | Date | Item | Change and reason |
 | --- | --- | --- |
+| 2026-12-20 | Dashboard display | No scores change. Rankings show schools with 500 or more FTE by default, order composite ties by the unrounded weighted average, and order each metric by its score, then its value. Primary reserve and viability ratios above 10 are shown as “10+”, because tiny denominators produce extreme values |
 | 2026-12-18 | PRE-03: endowment draw cap | The draw used in core revenues is capped at 20% of the start-of-year endowment (F2H01), flagged DRAW\_CAPPED. Some schools report draws too large to be normal spending, which inflated their core margin |
 | 2026-12-18 | Scores: partial years | FY2020 and FY2021 composite scores are marked partial in the scores table, because they have no enrollment trend |
 | 2026-12-18 | V6 | Passed. The six flags above 10% were reviewed and accepted as real findings, not mapping errors |
