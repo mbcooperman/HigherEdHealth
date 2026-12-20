@@ -7,7 +7,3 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
-
-# Only this computer can open the dashboard. Remove before deploying.
-[server]
-address = "localhost"

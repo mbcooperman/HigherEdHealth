@@ -1,6 +1,6 @@
 # Tested questions
 
-Three questions answered through the read-only Claude connection on 2026-12-20, with the SQL that was run. Each answer was then checked against the dashboard pages, with no differences in the figures. FY2024 finance data is provisional.
+Three questions answered through the read-only Claude connection on 2026-12-20, with the SQL that was run. Each answer was then checked against the dashboard pages, with no differences in the figures. The questions were also tested live in Claude Code through the highered-health MCP server the same day, with matching results. FY2024 finance data is provisional.
 
 ## 1. Which private colleges in Ohio fell from Adequate or Strong in FY2022 to Below average or At risk in FY2024?
 
@@ -37,6 +37,8 @@ ORDER BY b.weighted_average - a.weighted_average, i.institution_name;
 | Ohio Christian University | 56 Adequate | 42 Below average | 862 |
 | Tri-State Bible College | 61 Adequate | 47 Below average | 9 |
 | The Christ College of Nursing and Health Sciences* | 63 Adequate | 50 Below average | 719 |
+
+Baldwin Wallace's drop is mostly a false change. Its FY2024 score is missing two metrics; on the four metrics both years share, it goes from 46 to 43 and is Below average in both.
 
 ## 2. Which schools had a core operating margin below zero in FY2022, FY2023 and FY2024, and a primary reserve ratio below 0.10 in FY2024?
 

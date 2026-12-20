@@ -1,6 +1,6 @@
 # HigherEd Health
 
-HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. It includes the data pipeline, the scoring and a Streamlit dashboard that runs on your own computer, and a read-only connection that lets Claude answer questions from the database.
+HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. It includes the data pipeline, the scoring, a Streamlit dashboard and a read-only connection that lets Claude answer questions from the database.
 
 ## How the score works
 
@@ -30,7 +30,7 @@ Scores reflect what schools reported to the government, including any reporting 
 
 All data comes from [IPEDS](https://nces.ed.gov/ipeds/), the U.S. Department of Education's annual survey of colleges.
 
-**The IPEDS data files and the database are not included in this repository.** To download the files, go to [IPEDS: Use the Data](https://nces.ed.gov/ipeds/use-the-data) and choose Complete Data Files. NCES has a [help page](https://nces.ed.gov/ipeds/help/complete-data-files) for that tool.
+**The IPEDS data files and the full database are not included in this repository.** Only `dashboard.db` is: a small database with the scores and the figures behind them, which the dashboard reads. You only need the IPEDS files to rebuild it. To download the files, go to [IPEDS: Use the Data](https://nces.ed.gov/ipeds/use-the-data) and choose Complete Data Files. NCES has a [help page](https://nces.ed.gov/ipeds/help/complete-data-files) for that tool.
 
 The pipeline needs these files:
 
@@ -62,14 +62,20 @@ This creates two SQLite databases in the project folder: `highered_health.db`, w
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m streamlit run app.py
+.venv\Scripts\python -m streamlit run app.py --server.address localhost
 ```
 
-Then open http://localhost:8501. On Mac or Linux, use `.venv/bin/python` instead.
+The last option keeps the dashboard private to your computer. Then open http://localhost:8501. On Mac or Linux, use `.venv/bin/python` instead.
 
 ## Ask Claude questions about the data
 
-`.mcp.json` connects Claude Code to `dashboard.db` through [mcp-sqlite](https://github.com/panasenco/mcp-sqlite), an open-source Python server that opens the database read-only. Install the requirements above first. Then open this folder in Claude Code, approve the `highered-health` server when asked, and ask a question in plain English. On Mac or Linux, change the command in `.mcp.json` to `.venv/bin/python`.
+`.mcp.json` connects Claude Code to `dashboard.db` through [mcp-sqlite](https://github.com/panasenco/mcp-sqlite), an open-source Python server that opens the database read-only. Set up the dashboard above first, then install the server:
+
+```
+.venv\Scripts\python -m pip install -r requirements-claude.txt
+```
+
+Open this folder in Claude Code, approve the `highered-health` server when asked, and ask a question in plain English. On Mac or Linux, change the command in `.mcp.json` to `.venv/bin/python`.
 
 Queries can't change `dashboard.db`. The server doesn't block two SQLite commands, `VACUUM INTO` and `ATTACH`, that can create a new file elsewhere, so refuse any query that uses them.
 

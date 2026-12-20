@@ -1,5 +1,7 @@
-# Databases: built locally from the IPEDS files
+# Databases: built locally from the IPEDS files.
+# dashboard.db is the exception, because the deployed dashboard reads it.
 *.db
+!/dashboard.db
 *.db-*
 *.building
 

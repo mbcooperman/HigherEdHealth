@@ -141,6 +141,8 @@ Each metric converts to a 0–100 score using the thresholds below, applied top 
 
 All thresholds and weights live in one configuration file, never inline in code, so a change is made in one place and logged in the change log. Known limitation: scores jump at each threshold (a tuition dependence of 0.649 scores 60; 0.651 scores 40). Smooth scoring by linear interpolation is on the roadmap.
 
+**Known limitation: comparing a partial score with a full score can show a false change.** A partial score reweights the metrics that are left, so a score can move because a metric dropped out, not because the school changed. Baldwin Wallace University falls from 65 (Adequate) in FY2022 to 43 (Below average) in FY2024, but its FY2024 score has no primary reserve or viability ratio. On the four metrics both years share, it falls only from 46 to 43, and is Below average in both.
+
 ## Verification
 
 Claude Code runs these checks before writing any scoring code and reports the results in a file, VERIFICATION.md. Building stops if V1–V4 fail. The mapping and formulas were drafted by AI, so nothing is trusted until it matches the real files.
@@ -184,7 +186,7 @@ The proof of concept is done when a viewer can look up any in-scope school, see 
 - [ ] VERIFICATION.md complete, with V1–V4 passing and V5 spot-checks reviewed by Matthew
 - [ ] Every formula has a passing test based on this spec’s worked examples
 - [ ] Dashboard deployed at a public link, with school lookup and the sortable list
-- [x] Claude answers at least three planned questions correctly from the database
+- [x] Claude answers at least three planned questions correctly from the database. Tested 2026-12-20, then tested again live in Claude Code through the highered-health MCP server the same day, with matching results (QUESTIONS.md)
 - [ ] Demo video recorded, 3 minutes or less
 
 **Demo video outline (about 3 minutes)**
@@ -201,12 +203,13 @@ Planned questions should be tested before recording, and their answers checked a
 
 ## Roadmap and change log
 
-After the proof of concept, the next steps are, in order: public institutions (GASB accounting), smooth scoring in place of thresholds, peer percentiles by Carnegie class, year-over-year score alerts, additional sources (IRS 990s, EMMA bond disclosures, accreditation actions), and a paid API for lenders, bond analysts, accreditors and grant-makers.
+After the proof of concept, the next steps are, in order: public institutions (GASB accounting), smooth scoring in place of thresholds, peer percentiles by Carnegie class, compare score changes only on the same set of metrics, year-over-year score alerts, additional sources (IRS 990s, EMMA bond disclosures, accreditation actions), and a paid API for lenders, bond analysts, accreditors and grant-makers.
 
 Every change to a formula, threshold or weight is logged here before the code changes.
 
 | Date | Item | Change and reason |
 | --- | --- | --- |
+| 2026-12-20 | Known limitation: partial scores | No scores change. Documented that comparing a partial score with a full score can show a false change, and added same-metric comparisons to the roadmap |
 | 2026-12-20 | Build step 6 | No scores change. Claude reads dashboard.db through mcp-sqlite, opened read-only. Three questions were tested and matched the dashboard (QUESTIONS.md). The School page now shows the context metrics, which this spec lists as shown but not scored |
 | 2026-12-20 | Dashboard display | No scores change. Rankings show schools with 500 or more FTE by default, order composite ties by the unrounded weighted average, and order each metric by its score, then its value. Primary reserve and viability ratios above 10 are shown as “10+”, because tiny denominators produce extreme values |
 | 2026-12-18 | PRE-03: endowment draw cap | The draw used in core revenues is capped at 20% of the start-of-year endowment (F2H01), flagged DRAW\_CAPPED. Some schools report draws too large to be normal spending, which inflated their core margin |

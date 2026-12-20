@@ -67,5 +67,6 @@ st.markdown("""
 - **Schools report investment returns differently.** Most appear to report their full gains and losses, but some appear to report only about what they spend from their endowment. For those schools, core revenues and the operating margin can look too high. IPEDS has no field that identifies them.
 - **Short enrollment trends can hide long declines.** When 4 years of data aren't available, a 3-year or 2-year change is scored on the same scale.
 - **FY2020 and FY2021 don't compare cleanly with later years,** because those scores have no enrollment trend.
+- **Comparing a partial score with a full score can show a false change.** A score can move because a metric dropped out, not because the school changed. Baldwin Wallace University falls from 65 in FY2022 to 43 in FY2024, but its FY2024 score is missing two metrics. On the four metrics both years share, it falls only from 46 to 43. Comparing score changes only on the same set of metrics is on the roadmap.
 - **The figures are self-reported.** Some apparent reporting errors are adjusted and flagged, but others may remain. Scores are not audited and don't predict whether a school will close.
 """)

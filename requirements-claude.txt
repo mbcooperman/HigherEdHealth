@@ -1,0 +1,3 @@
+# Only for the Claude connection in .mcp.json. The dashboard does not need these.
+mcp-sqlite==0.3.2
+mcp==1.30.0
