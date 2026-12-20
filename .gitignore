@@ -1,0 +1,14 @@
+# Databases: built locally from the IPEDS files
+*.db
+*.db-*
+*.building
+
+# IPEDS source data
+*.csv
+*.xlsx
+*.zip
+
+# Python and local settings
+__pycache__/
+.env
+.claude/settings.local.json
