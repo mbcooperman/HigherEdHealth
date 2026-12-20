@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+# Only this computer can open the dashboard. Remove before deploying.
+[server]
+address = "localhost"

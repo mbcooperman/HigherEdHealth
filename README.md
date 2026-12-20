@@ -1,6 +1,6 @@
 # HigherEd Health
 
-HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. The data pipeline and scoring are built; the dashboard is not built yet.
+HigherEd Health scores the financial health of U.S. private nonprofit 4-year colleges from 0 to 100, using free federal data. For each school and year it calculates six financial metrics, combines them into one score and band, and flags warning signs such as repeated operating deficits or shrinking enrollment. Every score can be traced back to the figures the school reported. This is a proof of concept covering fiscal years 2020–2024. It includes the data pipeline, the scoring and a Streamlit dashboard that runs on your own computer.
 
 ## How the score works
 
@@ -45,7 +45,7 @@ Some downloads contain both an original file and a revised one ending in `_rv`. 
 
 ## Rebuild the database
 
-You need Python 3. It was built and tested on 3.13, and there are no other packages to install.
+You need Python 3. It was built and tested on 3.13. Building the database needs no other packages.
 
 1. Unzip the CSV files into one folder. Subfolders are fine.
 2. In `build_database.py`, set `DEFAULT_DATA` to that folder.
@@ -55,13 +55,25 @@ You need Python 3. It was built and tested on 3.13, and there are no other packa
 python build_database.py
 ```
 
-This creates `highered_health.db`, a SQLite database, in the project folder. The CSV files are only read, never changed.
+This creates two SQLite databases in the project folder: `highered_health.db`, with everything (about 350 MB), and `dashboard.db`, a small copy without the raw tables (about 5 MB). The CSV files are only read, never changed.
+
+## Run the dashboard
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m streamlit run app.py
+```
+
+Then open http://localhost:8501. On Mac or Linux, use `.venv/bin/python` instead.
 
 ## Run the tests
 
 ```
-python -m unittest
+.venv\Scripts\python -m unittest
 ```
+
+Plain `python -m unittest` also works, but skips the dashboard page tests if Streamlit isn't installed.
 
 The tests check every formula against three schools whose results were verified separately: Kenyon College, Capital University and Wittenberg University. If the database has been built, they also check it against the source files and the verified results. Those database checks expect the same IPEDS releases used here, so newer revisions may cause differences.
 

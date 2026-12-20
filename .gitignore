@@ -10,5 +10,6 @@
 
 # Python and local settings
 __pycache__/
+.venv/
 .env
-.claude/settings.local.json
+.claude/

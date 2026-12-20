@@ -1,6 +1,7 @@
 """Builds highered_health.db from the IPEDS CSVs: SPEC.md Build plan, steps 1-4.
 
-    python build_database.py
+    python build_database.py                    full build, then dashboard.db
+    python build_database.py --dashboard-only   dashboard.db from an existing build
 
 The data folder is only ever opened for reading. The database is written to a
 temporary file and swapped in at the end, so a failed build leaves the old
@@ -11,6 +12,8 @@ Layers
   institution_year  one row per in-scope school per fiscal year
   metrics, flags    pre-processing values, metrics, and one row per flag raised
   scores            six metric scores, composite score, band, status
+
+dashboard.db is a small copy with every layer except the raw tables.
 """
 import argparse
 import csv
@@ -28,6 +31,8 @@ import scoring_config as cfg
 PROJECT = Path(__file__).resolve().parent
 DEFAULT_DATA = Path(r"C:\Users\Matthew\Dropbox\HigherEd Health\Raw Data")
 DEFAULT_DB = PROJECT / "highered_health.db"
+DASHBOARD_DB = PROJECT / "dashboard.db"
+DASHBOARD_TABLES = ("institution_year", "metrics", "scores", "flags")
 YEARS = (2020, 2021, 2022, 2023, 2024)
 CARNEGIE_YEAR = 2024             # the only year with CARNEGIEIC
 
@@ -370,9 +375,41 @@ def build(data_dir=DEFAULT_DATA, db_path=DEFAULT_DB):
     print(f"Built {db_path} ({db_path.stat().st_size / 1e6:,.0f} MB)")
 
 
+def build_dashboard(db_path=DEFAULT_DB, out_path=DASHBOARD_DB):
+    """Copies the canonical, metrics, scores and flags tables, with their keys."""
+    db_path, out_path = Path(db_path).resolve(), Path(out_path)
+    if not db_path.exists():
+        raise SystemExit(f"Database not found: {db_path}. Run the full build first.")
+    temporary = out_path.with_suffix(".building")
+    temporary.unlink(missing_ok=True)
+    db = sqlite3.connect(temporary, uri=True)
+    try:
+        db.execute("ATTACH DATABASE ? AS full", (f"{db_path.as_uri()}?mode=ro",))
+        for table in DASHBOARD_TABLES:
+            create = db.execute("SELECT sql FROM full.sqlite_master WHERE type = 'table' AND name = ?",
+                                (table,)).fetchone()[0]
+            db.execute(create)
+            db.execute(f"INSERT INTO main.{table} SELECT * FROM full.{table}")
+        db.commit()
+        db.execute("DETACH DATABASE full")
+        db.execute("VACUUM")
+    except BaseException:
+        db.close()
+        temporary.unlink(missing_ok=True)
+        raise
+    db.close()
+    os.replace(temporary, out_path)
+    print(f"Built {out_path} ({out_path.stat().st_size / 1e6:,.1f} MB)")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build the HigherEd Health database.")
     parser.add_argument("--data", default=DEFAULT_DATA, help="folder of IPEDS CSVs (read only)")
     parser.add_argument("--db", default=DEFAULT_DB, help="database file to write")
+    parser.add_argument("--dashboard-db", default=DASHBOARD_DB, help="small database for the dashboard")
+    parser.add_argument("--dashboard-only", action="store_true",
+                        help="rebuild only the dashboard database, from an existing full one")
     args = parser.parse_args()
-    build(args.data, args.db)
+    if not args.dashboard_only:
+        build(args.data, args.db)
+    build_dashboard(args.db, args.dashboard_db)
